@@ -215,13 +215,12 @@ def seed_data():
                          available_days="Tue,Thu,Sat", consultation_fee=700),
         ])
         db.commit()
-    if db.query(models.Patient).count() == 0:
-        db.add_all([
-            models.Patient(patient_id="PAT0001", name="Ramesh Kumar", age=45, gender="Male",
-                          phone="9123456789", blood_group="O+", address="Delhi"),
-            models.Patient(patient_id="PAT0002", name="Sunita Devi", age=32, gender="Female",
-                          phone="9123456790", blood_group="A+", address="Mumbai"),
-            models.Patient(patient_id="PAT0003", name="Arjun Singh", age=28, gender="Male",
-                          phone="9123456791", blood_group="B+", address="Pune"),
-        ])
-        db.commit()
+
+
+# ─────────────────────────────────────────
+#  STARTUP
+# ─────────────────────────────────────────
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+
