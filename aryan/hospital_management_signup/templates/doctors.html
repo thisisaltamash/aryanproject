@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Doctors — MediCore HMS{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <div class="page-title">
+        <h1>Doctors</h1>
+        <p>Manage hospital medical staff</p>
+    </div>
+    <div class="topbar-actions">
+        <form method="get" action="/doctors/">
+            <div class="search-wrap">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search by name, specialization...">
+            </div>
+        </form>
+        <a href="/doctors/add" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Doctor</a>
+    </div>
+</div>
+
+<div class="content">
+    {% if doctors %}
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;">
+        {% for d in doctors %}
+        <div class="card" style="transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='none'">
+            <div class="card-body">
+                <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+                    <div class="avatar avatar-blue" style="width:50px; height:50px; font-size:16px;">{{ d.name.split()[1][:2].upper() if d.name.split()|length > 1 else d.name[:2].upper() }}</div>
+                    <div>
+                        <div style="font-weight:700; font-size:15px;">{{ d.name }}</div>
+                        <div style="font-size:12px; color:var(--accent2);">{{ d.specialization }}</div>
+                    </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <i class="fa-solid fa-graduation-cap" style="color:var(--text-muted); width:14px;"></i>
+                        <span>{{ d.qualification or '—' }}</span>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <i class="fa-solid fa-briefcase" style="color:var(--text-muted); width:14px;"></i>
+                        <span>{{ d.experience_years }} years experience</span>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <i class="fa-solid fa-phone" style="color:var(--text-muted); width:14px;"></i>
+                        <span>{{ d.phone }}</span>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <i class="fa-solid fa-calendar" style="color:var(--text-muted); width:14px;"></i>
+                        <span style="color:var(--text-muted);">{{ d.available_days or 'Mon–Fri' }}</span>
+                    </div>
+                </div>
+                <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-size:11px; color:var(--text-muted);">Consultation Fee</div>
+                        <div style="font-weight:700; color:var(--accent); font-size:16px;">₹{{ "{:,.0f}".format(d.consultation_fee) }}</div>
+                    </div>
+                    <form method="post" action="/doctors/{{ d.id }}/delete" onsubmit="return confirm('Delete Dr. {{ d.name }}?');">
+                        <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <i class="fa-solid fa-user-doctor"></i>
+            <h3>No Doctors Found</h3>
+            <p>{% if search %}No results for "{{ search }}"{% else %}Start by adding medical staff{% endif %}</p>
+            <a href="/doctors/add" class="btn btn-primary" style="margin-top:16px;"><i class="fa-solid fa-plus"></i> Add Doctor</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

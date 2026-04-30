@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MediCore HMS{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <div class="page-title">
+        <h1>Dashboard</h1>
+        <p>Welcome back, Admin — here's what's happening today</p>
+    </div>
+    <div class="topbar-actions">
+        <a href="/appointments/add" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Appointment</a>
+    </div>
+</div>
+
+<div class="content">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card green">
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-value">{{ total_patients }}</div>
+            <div class="stat-sub">All registered patients</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-label">Doctors</div>
+            <div class="stat-value">{{ total_doctors }}</div>
+            <div class="stat-sub">Active staff members</div>
+        </div>
+        <div class="stat-card amber">
+            <div class="stat-label">Appointments</div>
+            <div class="stat-value">{{ total_appointments }}</div>
+            <div class="stat-sub">{{ scheduled }} Scheduled · {{ completed }} Completed</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-label">Revenue Collected</div>
+            <div class="stat-value">₹{{ "{:,.0f}".format(total_revenue) }}</div>
+            <div class="stat-sub">₹{{ "{:,.0f}".format(pending_revenue) }} pending</div>
+        </div>
+    </div>
+
+    <!-- Billing Summary -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px;">
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-file-invoice" style="color:var(--accent2); margin-right:8px;"></i>Billing Overview</h2>
+            </div>
+            <div class="card-body">
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:var(--text-muted); font-size:14px;">Total Bills</span>
+                        <span style="font-weight:700; font-size:18px;">{{ total_bills }}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:var(--text-muted); font-size:14px;">Paid</span>
+                        <span class="badge badge-green">{{ paid_bills }}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:var(--text-muted); font-size:14px;">Pending</span>
+                        <span class="badge badge-red">{{ pending_bills }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-calendar" style="color:var(--accent3); margin-right:8px;"></i>Appointment Status</h2>
+            </div>
+            <div class="card-body">
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:var(--text-muted); font-size:14px;">Total</span>
+                        <span style="font-weight:700; font-size:18px;">{{ total_appointments }}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:var(--text-muted); font-size:14px;">Scheduled</span>
+                        <span class="badge badge-blue">{{ scheduled }}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:var(--text-muted); font-size:14px;">Completed</span>
+                        <span class="badge badge-green">{{ completed }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Data -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div class="card">
+            <div class="card-header">
+                <h2>Recent Patients</h2>
+                <a href="/patients/" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+            {% if recent_patients %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Patient</th><th>ID</th><th>Blood</th></tr></thead>
+                    <tbody>
+                        {% for p in recent_patients %}
+                        <tr>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <div class="avatar avatar-green">{{ p.name[:2].upper() }}</div>
+                                    <div>
+                                        <div style="font-weight:600;">{{ p.name }}</div>
+                                        <div style="font-size:12px; color:var(--text-muted);">{{ p.age }}y · {{ p.gender }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span style="color:var(--text-muted); font-family:monospace; font-size:12px;">{{ p.patient_id }}</span></td>
+                            <td><span class="badge badge-red">{{ p.blood_group or 'N/A' }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <p style="color:var(--text-muted); font-size:14px;">No patients yet. <a href="/patients/add" style="color:var(--accent);">Add one →</a></p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Recent Appointments</h2>
+                <a href="/appointments/" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+            {% if recent_appointments %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Patient</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for a in recent_appointments %}
+                        <tr>
+                            <td style="font-weight:600;">{{ a.patient.name if a.patient else 'N/A' }}</td>
+                            <td style="font-size:13px; color:var(--text-muted);">{{ a.appointment_date }}</td>
+                            <td>
+                                {% if a.status == 'Scheduled' %}<span class="badge badge-blue">{{ a.status }}</span>
+                                {% elif a.status == 'Completed' %}<span class="badge badge-green">{{ a.status }}</span>
+                                {% else %}<span class="badge badge-red">{{ a.status }}</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <p style="color:var(--text-muted); font-size:14px;">No appointments yet. <a href="/appointments/add" style="color:var(--accent);">Book one →</a></p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

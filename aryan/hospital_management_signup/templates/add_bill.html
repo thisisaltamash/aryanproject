@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Generate Bill — MediCore HMS{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <div class="page-title"><h1>Generate Bill</h1><p>Create a new patient invoice</p></div>
+    <a href="/billing/" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="content">
+    <div class="card" style="max-width:700px;">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-receipt" style="color:var(--accent3); margin-right:8px;"></i>Invoice Form</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/billing/add" id="billForm">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Patient *</label>
+                        <select name="patient_id" required>
+                            <option value="">Select Patient</option>
+                            {% for p in patients %}
+                            <option value="{{ p.id }}">{{ p.name }} ({{ p.patient_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Consultation Fee (₹)</label>
+                        <input type="number" name="consultation_fee" id="cf" value="0" min="0" step="50" oninput="calcTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Medicine Charges (₹)</label>
+                        <input type="number" name="medicine_charges" id="mc" value="0" min="0" step="50" oninput="calcTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Lab / Test Charges (₹)</label>
+                        <input type="number" name="lab_charges" id="lc" value="0" min="0" step="50" oninput="calcTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Room / Bed Charges (₹)</label>
+                        <input type="number" name="room_charges" id="rc" value="0" min="0" step="50" oninput="calcTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Other Charges (₹)</label>
+                        <input type="number" name="other_charges" id="oc" value="0" min="0" step="50" oninput="calcTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Amount Paid (₹)</label>
+                        <input type="number" name="paid_amount" id="pa" value="0" min="0" step="50" oninput="calcTotal()">
+                    </div>
+                    <div class="form-group full">
+                        <label>Notes</label>
+                        <input type="text" name="notes" placeholder="Additional notes...">
+                    </div>
+                </div>
+
+                <!-- Total Display -->
+                <div style="margin-top:20px; padding:20px; background:var(--surface2); border-radius:10px; border:1px solid var(--border);">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:14px; color:var(--text-muted);">
+                        <span>Total Amount</span>
+                        <span id="totalDisplay" style="font-weight:700; color:var(--text); font-size:18px;">₹0</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:14px; color:var(--text-muted);">
+                        <span>Balance Due</span>
+                        <span id="balanceDisplay" style="font-weight:700; color:var(--danger); font-size:18px;">₹0</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:24px; display:flex; gap:12px;">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-invoice"></i> Generate Invoice</button>
+                    <a href="/billing/" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function calcTotal() {
+    const cf = parseFloat(document.getElementById('cf').value)||0;
+    const mc = parseFloat(document.getElementById('mc').value)||0;
+    const lc = parseFloat(document.getElementById('lc').value)||0;
+    const rc = parseFloat(document.getElementById('rc').value)||0;
+    const oc = parseFloat(document.getElementById('oc').value)||0;
+    const pa = parseFloat(document.getElementById('pa').value)||0;
+    const total = cf + mc + lc + rc + oc;
+    const balance = Math.max(0, total - pa);
+    document.getElementById('totalDisplay').textContent = '₹' + total.toLocaleString('en-IN');
+    document.getElementById('balanceDisplay').textContent = '₹' + balance.toLocaleString('en-IN');
+    document.getElementById('balanceDisplay').style.color = balance > 0 ? 'var(--danger)' : 'var(--accent)';
+}
+</script>
+{% endblock %}

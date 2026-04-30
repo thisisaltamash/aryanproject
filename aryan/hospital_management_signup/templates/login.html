@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — MediCore HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #1c2333;
+            --border: #2d3748;
+            --accent: #00d4aa;
+            --accent2: #0ea5e9;
+            --text: #e6edf3;
+            --text-muted: #7d8590;
+            --danger: #ef4444;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+        }
+
+        /* ── LEFT PANEL ── */
+        .left-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #0a1628 0%, #0d2137 50%, #061a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 48px;
+            position: relative;
+            overflow: hidden;
+        }
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(0,212,170,0.08) 0%, transparent 70%);
+            top: -100px; left: -100px;
+            border-radius: 50%;
+        }
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 70%);
+            bottom: -80px; right: -80px;
+            border-radius: 50%;
+        }
+        .left-content { position: relative; z-index: 1; text-align: center; }
+        .hospital-icon {
+            font-size: 72px;
+            margin-bottom: 24px;
+            display: block;
+            filter: drop-shadow(0 0 30px rgba(0,212,170,0.3));
+        }
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        .brand-tagline {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 48px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Feature list */
+        .features { text-align: left; width: 100%; max-width: 320px; }
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .feature:last-child { border-bottom: none; }
+        .feature-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; flex-shrink: 0;
+        }
+        .fi-green { background: rgba(0,212,170,0.15); color: var(--accent); }
+        .fi-blue  { background: rgba(14,165,233,0.15); color: var(--accent2); }
+        .fi-amber { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .fi-red   { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .feature-text h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .feature-text p  { font-size: 12px; color: var(--text-muted); }
+
+        /* floating dots decoration */
+        .dot {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+        }
+        .dot1 { width: 12px; height: 12px; background: var(--accent); top: 20%; left: 10%; animation-delay: 0s; }
+        .dot2 { width: 8px;  height: 8px;  background: var(--accent2); top: 60%; left: 5%; animation-delay: 1s; }
+        .dot3 { width: 16px; height: 16px; background: var(--accent); bottom: 25%; right: 8%; animation-delay: 2s; }
+        .dot4 { width: 10px; height: 10px; background: var(--accent2); top: 35%; right: 12%; animation-delay: 0.5s; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* ── RIGHT PANEL ── */
+        .right-panel {
+            width: 480px;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 48px;
+            border-left: 1px solid var(--border);
+        }
+        .login-header { margin-bottom: 36px; }
+        .login-header h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+        .login-header p  { font-size: 14px; color: var(--text-muted); }
+
+        /* Role selector */
+        .role-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+            background: var(--surface2);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .role-tab {
+            flex: 1; padding: 8px 6px; border-radius: 7px;
+            border: none; background: transparent;
+            color: var(--text-muted); font-size: 12px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+            font-family: inherit;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .role-tab.active {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 2px 8px rgba(0,212,170,0.3);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-size: 12px; font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+        .input-wrap {
+            position: relative;
+        }
+        .input-wrap i {
+            position: absolute;
+            left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .input-wrap .toggle-pw {
+            left: auto; right: 14px;
+            cursor: pointer; font-size: 14px;
+            transition: color 0.2s;
+        }
+        .input-wrap .toggle-pw:hover { color: var(--accent); }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 13px 14px 13px 42px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+            outline: none;
+        }
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0,212,170,0.12);
+        }
+        input.has-toggle { padding-right: 42px; }
+
+        /* Error */
+        .error-box {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 13px; color: var(--danger);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%,100%{transform:translateX(0)}
+            20%{transform:translateX(-6px)}
+            60%{transform:translateX(6px)}
+        }
+
+        /* Submit button */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), #00bfa0);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,212,170,0.35);
+        }
+        .btn-login:active { transform: translateY(0); }
+
+        /* Demo credentials */
+        .demo-creds {
+            margin-top: 28px;
+            padding: 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .demo-creds h4 {
+            font-size: 11px; font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        .cred-row {
+            display: flex; gap: 6px; margin-bottom: 6px;
+            align-items: center; flex-wrap: wrap;
+        }
+        .cred-badge {
+            padding: 3px 9px; border-radius: 20px;
+            font-size: 11px; font-weight: 700;
+            cursor: pointer; transition: opacity 0.2s;
+        }
+        .cred-badge:hover { opacity: 0.8; }
+        .cb-admin { background: rgba(0,212,170,0.15); color: var(--accent); }
+        .cb-doc   { background: rgba(14,165,233,0.15); color: var(--accent2); }
+        .cb-rec   { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .cred-info { font-size: 12px; color: var(--text-muted); }
+        code {
+            background: var(--surface);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--accent);
+            border: 1px solid var(--border);
+        }
+
+        /* Footer */
+        .login-footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 900px) {
+            .left-panel { display: none; }
+            .right-panel { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+    <div class="dot dot1"></div>
+    <div class="dot dot2"></div>
+    <div class="dot dot3"></div>
+    <div class="dot dot4"></div>
+
+    <div class="left-content">
+        <span class="hospital-icon">🏥</span>
+        <div class="brand-name">MediCore</div>
+        <div class="brand-tagline">Hospital Management System</div>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon fi-green"><i class="fa-solid fa-user-injured"></i></div>
+                <div class="feature-text">
+                    <h4>Patient Management</h4>
+                    <p>Register, search & track all patients</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon fi-blue"><i class="fa-solid fa-user-doctor"></i></div>
+                <div class="feature-text">
+                    <h4>Doctor Directory</h4>
+                    <p>Manage doctors & specializations</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon fi-amber"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="feature-text">
+                    <h4>Appointments</h4>
+                    <p>Book & schedule visits easily</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon fi-red"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                <div class="feature-text">
+                    <h4>Billing & Invoices</h4>
+                    <p>Generate & print patient bills</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+    <!-- Steps -->
+    <div style="display:flex;align-items:center;gap:0;margin-bottom:28px;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#22c55e;">
+        <div style="width:28px;height:28px;border-radius:50%;background:rgba(34,197,94,0.15);border:2px solid #22c55e;display:flex;align-items:center;justify-content:center;font-size:12px;color:#22c55e;">✓</div>
+        <span>Register</span>
+      </div>
+      <div style="flex:1;height:2px;background:#22c55e;margin:0 8px;min-width:30px;"></div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent);">
+        <div style="width:28px;height:28px;border-radius:50%;background:rgba(0,212,170,0.15);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--accent);">2</div>
+        <span>Login</span>
+      </div>
+      <div style="flex:1;height:2px;background:var(--border);margin:0 8px;min-width:30px;"></div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-muted);">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;">3</div>
+        <span>Dashboard</span>
+      </div>
+    </div>
+
+    <div class="login-header">
+        <h1>Welcome Back 👋</h1>
+        <p>Sign in to access the hospital dashboard</p>
+    </div>
+
+    <!-- Role Quick Select -->
+    <div class="role-tabs">
+        <button class="role-tab active" onclick="fillCreds('admin','admin123',this)">
+            <i class="fa-solid fa-shield-halved"></i> Admin
+        </button>
+        <button class="role-tab" onclick="fillCreds('doctor','doctor123',this)">
+            <i class="fa-solid fa-user-doctor"></i> Doctor
+        </button>
+        <button class="role-tab" onclick="fillCreds('receptionist','recep123',this)">
+            <i class="fa-solid fa-headset"></i> Receptionist
+        </button>
+    </div>
+
+    {% if success %}
+    <div style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:#22c55e;display:flex;align-items:center;gap:10px;">
+        <i class="fa-solid fa-circle-check"></i> {{ success }}
+    </div>
+    {% endif %}
+    {% if error %}
+    <div class="error-box">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/login">
+        <div class="form-group">
+            <label>Username</label>
+            <div class="input-wrap">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" name="username" id="username" placeholder="Enter username" autocomplete="username" value="{{ username or '' }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" name="password" id="password" placeholder="Enter password" autocomplete="current-password" class="has-toggle">
+                <i class="fa-solid fa-eye toggle-pw" onclick="togglePw()" id="eyeIcon"></i>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-login">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            Sign In to Dashboard
+        </button>
+    </form>
+
+    <!-- Demo Credentials Box -->
+    <div class="demo-creds">
+        <h4>🔑 Demo Credentials — Click to auto-fill</h4>
+        <div class="cred-row">
+            <span class="cred-badge cb-admin" onclick="fillCreds('admin','admin123')">Admin</span>
+            <span class="cred-info"><code>admin</code> / <code>admin123</code></span>
+        </div>
+        <div class="cred-row">
+            <span class="cred-badge cb-doc" onclick="fillCreds('doctor','doctor123')">Doctor</span>
+            <span class="cred-info"><code>doctor</code> / <code>doctor123</code></span>
+        </div>
+        <div class="cred-row">
+            <span class="cred-badge cb-rec" onclick="fillCreds('receptionist','recep123')">Receptionist</span>
+            <span class="cred-info"><code>receptionist</code> / <code>recep123</code></span>
+        </div>
+    </div>
+
+    <div class="login-footer" style="margin-bottom:10px;">
+        Don't have an account? <a href="/register" style="color:var(--accent);font-weight:600;text-decoration:none;">Create one here</a>
+    </div>
+    <div class="login-footer">
+        MediCore HMS v1.0 &nbsp;•&nbsp; College Project
+    </div>
+</div>
+
+<script>
+function fillCreds(user, pass, tabEl) {
+    document.getElementById('username').value = user;
+    document.getElementById('password').value = pass;
+    // Update active tab
+    if (tabEl) {
+        document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+        tabEl.classList.add('active');
+    }
+}
+
+function togglePw() {
+    const inp = document.getElementById('password');
+    const icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash toggle-pw';
+    } else {
+        inp.type = 'password';
+        icon.className = 'fa-solid fa-eye toggle-pw';
+    }
+}
+
+// Pre-fill admin on load
+window.onload = () => {
+    const u = document.getElementById('username');
+    if (!u.value) fillCreds('admin', 'admin123');
+}
+</script>
+
+</body>
+</html>

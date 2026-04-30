@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — MediCore HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg:       #0d1117;
+            --surface:  #161b22;
+            --surface2: #1c2333;
+            --border:   #2d3748;
+            --accent:   #00d4aa;
+            --accent2:  #0ea5e9;
+            --text:     #e6edf3;
+            --muted:    #7d8590;
+            --danger:   #ef4444;
+            --success:  #22c55e;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+        }
+
+        /* ── LEFT SIDEBAR ── */
+        .sidebar {
+            width: 320px;
+            background: linear-gradient(160deg, #0a1628 0%, #0d2137 60%, #061a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px 36px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(0,212,170,0.07) 0%, transparent 70%);
+            top: -120px; left: -80px; border-radius: 50%;
+        }
+        .sidebar::after {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(14,165,233,0.05) 0%, transparent 70%);
+            bottom: -60px; right: -60px; border-radius: 50%;
+        }
+        .sidebar-content { position: relative; z-index: 1; }
+
+        /* Logo */
+        .logo-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
+        .logo-box {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, var(--accent), #00a085);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: 800; color: #000;
+            box-shadow: 0 4px 16px rgba(0,212,170,0.3);
+        }
+        .logo-text { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--text); }
+        .logo-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+        .sidebar-desc {
+            font-size: 14px; line-height: 1.7;
+            color: #8b98a8; margin-bottom: 40px;
+        }
+
+        /* Dot decoration */
+        .dot { position: absolute; border-radius: 50%; opacity: 0.12; animation: float 5s ease-in-out infinite; }
+        .d1 { width:14px; height:14px; background:var(--accent); top:30%; left:8%; animation-delay:0s; }
+        .d2 { width:9px;  height:9px;  background:var(--accent2); top:55%; left:4%; animation-delay:1.2s; }
+        .d3 { width:18px; height:18px; background:var(--accent); bottom:30%; right:6%; animation-delay:0.7s; }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+        /* Bottom user info */
+        .sidebar-user {
+            position: relative; z-index: 1;
+            display: flex; align-items: center; gap: 14px;
+            padding: 16px; border-radius: 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .user-avatar {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #0ea5e9);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 14px; color: #000;
+        }
+        .user-name { font-size: 14px; font-weight: 700; }
+        .user-role { font-size: 11px; color: var(--muted); }
+
+        /* ── MAIN CONTENT ── */
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 32px;
+            overflow-y: auto;
+        }
+        .form-card {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .form-header { margin-bottom: 32px; }
+        .form-header h1 { font-size: 32px; font-weight: 800; margin-bottom: 6px; }
+        .form-header p { font-size: 14px; color: var(--muted); }
+
+        /* Progress steps */
+        .steps {
+            display: flex; align-items: center; gap: 0;
+            margin-bottom: 36px;
+        }
+        .step {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 600; color: var(--muted);
+        }
+        .step.active { color: var(--accent); }
+        .step.done { color: var(--success); }
+        .step-num {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--surface2); border: 2px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; flex-shrink: 0;
+        }
+        .step.active .step-num { background: rgba(0,212,170,0.15); border-color: var(--accent); color: var(--accent); }
+        .step.done .step-num { background: rgba(34,197,94,0.15); border-color: var(--success); color: var(--success); }
+        .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 8px; min-width: 40px; }
+        .step-line.done { background: var(--success); }
+
+        /* Form grid */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label {
+            font-size: 12px; font-weight: 700;
+            color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px;
+        }
+        .input-wrap { position: relative; }
+        .input-wrap i.icon-left {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%); color: var(--muted); font-size: 14px;
+            pointer-events: none;
+        }
+        .input-wrap i.icon-right {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%); color: var(--muted); font-size: 14px;
+            cursor: pointer; transition: color 0.2s;
+        }
+        .input-wrap i.icon-right:hover { color: var(--accent); }
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="password"] {
+            width: 100%;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 13px 14px 13px 42px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+            outline: none;
+        }
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+            background: var(--surface);
+        }
+        input.has-right { padding-right: 42px; }
+        input::placeholder { color: var(--muted); }
+
+        /* Password strength */
+        .pw-strength { margin-top: 6px; }
+        .strength-bar {
+            height: 3px; border-radius: 2px;
+            background: var(--border); overflow: hidden;
+        }
+        .strength-fill {
+            height: 100%; border-radius: 2px;
+            transition: all 0.3s; width: 0%;
+        }
+        .strength-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+        /* Checkbox */
+        .checkbox-wrap {
+            display: flex; align-items: center; gap: 10px;
+            cursor: pointer; grid-column: 1/-1;
+            padding: 4px 0;
+        }
+        .checkbox-wrap input[type="checkbox"] {
+            width: 18px; height: 18px; padding: 0;
+            border-radius: 5px; cursor: pointer;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+        }
+        .checkbox-wrap span { font-size: 13px; color: var(--muted); }
+        .checkbox-wrap a { color: var(--accent); text-decoration: none; }
+
+        /* Alert boxes */
+        .alert {
+            padding: 12px 16px; border-radius: 10px;
+            margin-bottom: 20px; font-size: 13px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: var(--danger); animation: shake .4s; }
+        .alert-success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25); color: var(--success); }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 60%{transform:translateX(5px)} }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, var(--accent), #00bfa0);
+            border: none; border-radius: 10px;
+            color: #000; font-size: 15px; font-weight: 700;
+            font-family: inherit; cursor: pointer;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin-top: 8px;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,170,0.3); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .form-footer {
+            text-align: center; margin-top: 20px;
+            font-size: 13px; color: var(--muted);
+        }
+        .form-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .form-footer a:hover { text-decoration: underline; }
+
+        .secure-note {
+            text-align: center; margin-top: 16px;
+            font-size: 12px; color: var(--muted);
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .main { padding: 24px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LEFT SIDEBAR -->
+<aside class="sidebar">
+    <div class="dot d1"></div>
+    <div class="dot d2"></div>
+    <div class="dot d3"></div>
+
+    <div class="sidebar-content">
+        <div class="logo-wrap">
+            <div class="logo-box">A</div>
+            <div>
+                <div class="logo-text">MediCore</div>
+                <div class="logo-sub">Admin Panel</div>
+            </div>
+        </div>
+        <p class="sidebar-desc">
+            Create your admin account to get started.
+            Complete access to manage hospital
+            operations, patient records, staff, and
+            analytics.
+        </p>
+    </div>
+
+    <div class="sidebar-user">
+        <div class="user-avatar">AD</div>
+        <div>
+            <div class="user-name">Admin</div>
+            <div class="user-role">Administrator</div>
+        </div>
+    </div>
+</aside>
+
+<!-- MAIN FORM -->
+<main class="main">
+    <div class="form-card">
+
+        <!-- Steps indicator -->
+        <div class="steps">
+            <div class="step active">
+                <div class="step-num">1</div>
+                <span>Register</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <span>Login</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <span>Dashboard</span>
+            </div>
+        </div>
+
+        <div class="form-header">
+            <h1>Admin Registration</h1>
+            <p>Create your account to manage hospital operations</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i> {{ success }}
+        </div>
+        {% endif %}
+
+        <form method="post" action="/register" id="regForm">
+            <div class="form-grid">
+
+                <!-- First Name -->
+                <div class="form-group">
+                    <label>First Name</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-user icon-left"></i>
+                        <input type="text" name="first_name" placeholder="Enter first name"
+                               value="{{ form.first_name or '' }}" required>
+                    </div>
+                </div>
+
+                <!-- Last Name -->
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-user icon-left"></i>
+                        <input type="text" name="last_name" placeholder="Enter last name"
+                               value="{{ form.last_name or '' }}" required>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label>Email</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-envelope icon-left"></i>
+                        <input type="email" name="email" placeholder="Enter email address"
+                               value="{{ form.email or '' }}" required>
+                    </div>
+                </div>
+
+                <!-- Phone -->
+                <div class="form-group">
+                    <label>Phone</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-phone icon-left"></i>
+                        <input type="tel" name="phone" placeholder="Enter phone number"
+                               value="{{ form.phone or '' }}">
+                    </div>
+                </div>
+
+                <!-- Username -->
+                <div class="form-group full">
+                    <label>Username</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-at icon-left"></i>
+                        <input type="text" name="username" id="username"
+                               placeholder="Enter username"
+                               value="{{ form.username or '' }}" required>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock icon-left"></i>
+                        <input type="password" name="password" id="password"
+                               placeholder="Enter password"
+                               class="has-right" oninput="checkStrength(this.value)" required>
+                        <i class="fa-solid fa-eye icon-right" onclick="togglePw('password','eye1')" id="eye1"></i>
+                    </div>
+                    <div class="pw-strength">
+                        <div class="strength-bar"><div class="strength-fill" id="strengthBar"></div></div>
+                        <div class="strength-label" id="strengthLabel">Enter a password</div>
+                    </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock icon-left"></i>
+                        <input type="password" name="confirm_password" id="confirm_pw"
+                               placeholder="Confirm password"
+                               class="has-right" oninput="checkMatch()" required>
+                        <i class="fa-solid fa-eye icon-right" onclick="togglePw('confirm_pw','eye2')" id="eye2"></i>
+                    </div>
+                    <div class="strength-label" id="matchLabel" style="margin-top:4px;"></div>
+                </div>
+
+                <!-- Terms -->
+                <label class="checkbox-wrap">
+                    <input type="checkbox" name="terms" id="terms" required>
+                    <span>I agree to <a href="#">terms &amp; conditions</a></span>
+                </label>
+
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <i class="fa-solid fa-user-plus"></i>
+                Create Account
+            </button>
+        </form>
+
+        <div class="form-footer">
+            Already have an account? <a href="/login">Sign in here</a>
+        </div>
+
+        <div class="secure-note">
+            <i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i>
+            Secure registration for admin access only
+        </div>
+
+    </div>
+</main>
+
+<script>
+// Password strength checker
+function checkStrength(val) {
+    const bar = document.getElementById('strengthBar');
+    const label = document.getElementById('strengthLabel');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const levels = [
+        { w: '0%',   color: 'transparent', text: 'Enter a password' },
+        { w: '25%',  color: '#ef4444',     text: 'Weak' },
+        { w: '50%',  color: '#f59e0b',     text: 'Fair' },
+        { w: '75%',  color: '#0ea5e9',     text: 'Good' },
+        { w: '100%', color: '#00d4aa',     text: 'Strong ✓' },
+    ];
+    const lvl = val.length === 0 ? 0 : score;
+    bar.style.width = levels[lvl].w;
+    bar.style.background = levels[lvl].color;
+    label.textContent = val.length === 0 ? '' : levels[lvl].text;
+    label.style.color = levels[lvl].color;
+    checkMatch();
+}
+
+function checkMatch() {
+    const pw = document.getElementById('password').value;
+    const cpw = document.getElementById('confirm_pw').value;
+    const label = document.getElementById('matchLabel');
+    if (!cpw) { label.textContent = ''; return; }
+    if (pw === cpw) {
+        label.textContent = '✓ Passwords match';
+        label.style.color = '#00d4aa';
+    } else {
+        label.textContent = '✗ Passwords do not match';
+        label.style.color = '#ef4444';
+    }
+}
+
+function togglePw(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash icon-right';
+    } else {
+        inp.type = 'password';
+        icon.className = 'fa-solid fa-eye icon-right';
+    }
+}
+</script>
+</body>
+</html>

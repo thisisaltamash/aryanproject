@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Patients — MediCore HMS{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <div class="page-title">
+        <h1>Patients</h1>
+        <p>Manage all registered patients</p>
+    </div>
+    <div class="topbar-actions">
+        <form method="get" action="/patients/">
+            <div class="search-wrap">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search by name, ID, phone...">
+            </div>
+        </form>
+        <a href="/patients/add" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Patient</a>
+    </div>
+</div>
+
+<div class="content">
+    <div class="card">
+        <div class="card-header">
+            <h2>All Patients <span style="color:var(--text-muted); font-size:14px; font-weight:400;">({{ patients|length }})</span></h2>
+        </div>
+        {% if patients %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Patient ID</th>
+                        <th>Age / Gender</th>
+                        <th>Phone</th>
+                        <th>Blood Group</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in patients %}
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <div class="avatar avatar-green">{{ p.name[:2].upper() }}</div>
+                                <div>
+                                    <div style="font-weight:600;">{{ p.name }}</div>
+                                    <div style="font-size:12px; color:var(--text-muted);">{{ p.email or 'No email' }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><code style="background:var(--surface2); padding:3px 8px; border-radius:5px; font-size:12px; color:var(--accent);">{{ p.patient_id }}</code></td>
+                        <td>{{ p.age }}y · {{ p.gender }}</td>
+                        <td>{{ p.phone }}</td>
+                        <td>
+                            {% if p.blood_group %}
+                            <span class="badge badge-red">{{ p.blood_group }}</span>
+                            {% else %}<span style="color:var(--text-muted);">—</span>{% endif %}
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:8px;">
+                                <a href="/patients/{{ p.id }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-eye"></i> View</a>
+                                <form method="post" action="/patients/{{ p.id }}/delete" style="display:inline;" onsubmit="return confirm('Delete {{ p.name }}?');">
+                                    <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-user-injured"></i>
+            <h3>No Patients Found</h3>
+            <p>{% if search %}No results for "{{ search }}"{% else %}Start by adding a new patient{% endif %}</p>
+            <br><a href="/patients/add" class="btn btn-primary" style="margin-top:12px;"><i class="fa-solid fa-plus"></i> Add Patient</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

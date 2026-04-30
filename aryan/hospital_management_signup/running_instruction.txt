@@ -1,0 +1,42 @@
+# Step 1: venv banao (project folder ke andar)
+python -m venv venv       #   --> ye sirf  first time run hoga har device mein
+
+
+
+# Step 2: activate karo
+# Windows:
+venv\Scripts\activate
+
+IF U HAVE Mac OR Linux THEN USE THIS DOWN ONE , IF U HAVE WINDOWS THEN USE UPPER ONE
+ 
+# Mac/Linux:
+source venv/bin/activate
+
+
+
+# Step 3: ab dependencies install karo
+pip install -r requirements.txt      # -->  ye sirf  first time run hoga har device mein
+
+# powershell mein
+python -m pip install -r requirements.txt
+
+# Step 4: server start karo
+python -m uvicorn main:app --reload
+
+
+
+# Step 5: Browser mein open karo
+http://127.0.0.1:8000
+
+
+
+
+FastAPI ka magic feature
+
+👉 Auto documentation 😍
+
+Open:
+
+http://127.0.0.1:8000/docs
+
+👉 Yaha tum API test bhi kar sakte ho
