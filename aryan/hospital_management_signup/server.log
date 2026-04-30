@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/vercel/share/v0-project/aryan/hospital_management_signup/main.py", line 23, in <module>
+    app.mount("/static", StaticFiles(directory="static"), name="static")
+                         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/vercel/share/v0-project/aryan/hospital_management_signup/venv/lib/python3.13/site-packages/starlette/staticfiles.py", line 59, in __init__
+    raise RuntimeError(f"Directory '{directory}' does not exist")
+RuntimeError: Directory 'static' does not exist
