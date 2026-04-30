@@ -10,8 +10,14 @@ from auth import (
     get_current_user, create_session_token,
     verify_password, hash_password, COOKIE_NAME, seed_users
 )
+import re
 
 models.Base.metadata.create_all(bind=engine)
+
+def is_valid_email(email: str) -> bool:
+    """Validate email format"""
+    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    return re.match(pattern, email) is not None
 
 app = FastAPI(title="Hospital Management System", version="1.0.0")
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -69,6 +75,12 @@ def register_submit(
     }
 
     # Validation
+    if email and not is_valid_email(email):
+        return templates.TemplateResponse("register.html", {
+            "request": request,
+            "error": "Please enter a valid email address.",
+            "success": None, "form": form_data
+        })
     if password != confirm_password:
         return templates.TemplateResponse("register.html", {
             "request": request,

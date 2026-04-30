@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request, Form
+from fastapi import APIRouter, Depends, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -38,6 +38,11 @@ def add_bill(
     notes: str = Form(""),
     db: Session = Depends(get_db)
 ):
+    # Verify patient exists
+    patient = db.query(models.Patient).filter(models.Patient.id == patient_id).first()
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    
     total = consultation_fee + medicine_charges + lab_charges + room_charges + other_charges
     if paid_amount >= total:
         status = "Paid"

@@ -4,20 +4,23 @@ from fastapi.templating import Jinja2Templates
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from sqlalchemy.orm import Session
 from database import get_db
-import models, hashlib
+from passlib.context import CryptContext
+import models
+import os
 
 templates = Jinja2Templates(directory="templates")
 
-SECRET_KEY = "medicore-hms-secret-key-2024"
+SECRET_KEY = os.getenv("SECRET_KEY", "medicore-hms-secret-key-2024-dev-only")
 COOKIE_NAME = "hms_session"
 serializer = URLSafeTimedSerializer(SECRET_KEY)
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # ---------- Password helpers ----------
 def hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()
+    return pwd_context.hash(password)
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return hash_password(plain) == hashed
+    return pwd_context.verify(plain, hashed)
 
 # ---------- Session helpers ----------
 def create_session_token(user_id: int, username: str, role: str) -> str:

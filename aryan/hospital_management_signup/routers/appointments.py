@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, Request, Form
+from fastapi import APIRouter, Depends, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from database import get_db
 import models
+from datetime import datetime
 
 router = APIRouter(prefix="/appointments", tags=["appointments"])
 templates = Jinja2Templates(directory="templates")
@@ -40,6 +41,20 @@ def add_appointment(
     reason: str = Form(""),
     db: Session = Depends(get_db)
 ):
+    # Validate date is not in the past
+    try:
+        apt_datetime = datetime.strptime(f"{appointment_date} {appointment_time}", "%Y-%m-%d %H:%M")
+        if apt_datetime < datetime.now():
+            raise HTTPException(status_code=400, detail="Appointment date/time cannot be in the past")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date or time format")
+    
+    # Verify patient and doctor exist
+    patient = db.query(models.Patient).filter(models.Patient.id == patient_id).first()
+    doctor = db.query(models.Doctor).filter(models.Doctor.id == doctor_id).first()
+    if not patient or not doctor:
+        raise HTTPException(status_code=404, detail="Patient or Doctor not found")
+    
     apt_id = generate_appointment_id(db)
     appointment = models.Appointment(
         appointment_id=apt_id,

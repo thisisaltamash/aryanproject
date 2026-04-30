@@ -72,6 +72,3 @@ def delete_patient(patient_id: int, db: Session = Depends(get_db)):
         db.delete(patient)
         db.commit()
     return RedirectResponse(url="/patients/", status_code=302)
-
-# Also importing Appointment here for detail view
-from models import Appointment, Bill
